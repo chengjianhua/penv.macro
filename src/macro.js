@@ -19,12 +19,6 @@ function envVariableMacro({references, babel: {types: t}, config}) {
         return keyName === targetEnv
       })
 
-    const matchedValueNode = matchedPropertyPath
-      ? matchedPropertyPath.get('value').node
-      : defaultValue
-      ? defaultValue
-      : t.nullLiteral()
-
     const wrapperPath = parentPath.get('parentPath').parentPath
     const {parent: parentNode} = wrapperPath
     // console.log(require('util').inspect(wrapperPath, { colors: true, depth: 4 }));
@@ -32,6 +26,16 @@ function envVariableMacro({references, babel: {types: t}, config}) {
     if (t.isExpressionStatement(parentNode)) {
       wrapperPath.remove()
     } else {
+      if (!matchedPropertyPath && !defaultValue) {
+        throw new Error(
+          `No match found for "${targetEnv}" and no default value was provided.`,
+        )
+      }
+
+      const matchedValueNode = matchedPropertyPath
+        ? matchedPropertyPath.get('value').node
+        : defaultValue.node
+
       parentPath.replaceWith(matchedValueNode)
     }
   })
